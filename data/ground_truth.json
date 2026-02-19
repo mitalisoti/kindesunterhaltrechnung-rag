@@ -1,0 +1,30 @@
+[
+    {
+        "question": "Wie hoch ist der Mindestunterhalt für ein Kind bis 5 Jahre ab 2026 bei einem Nettoeinkommen bis 2.100 Euro?",
+        "expected_answer": "428",
+        "expected_keywords": [
+            "428",
+            "Mindestunterhalt",
+            "2.100"
+        ]
+    },
+    {
+        "question": "Was ist der Unterhalt für ein Kind zwischen 6 und 11 Jahren in der zweiten Einkommensgruppe (2101-2500 EUR)?",
+        "expected_answer": "536",
+        "expected_keywords": [
+            "536",
+            "2.101",
+            "2.500",
+            "6 bis 11"
+        ]
+    },
+    {
+        "question": "Wie hoch ist der Unterhaltsbedarf für ein Kind ab 18 Jahren in der ersten Einkommensgruppe?",
+        "expected_answer": "616",
+        "expected_keywords": [
+            "616",
+            "18 Jahre",
+            "2.100"
+        ]
+    }
+]
