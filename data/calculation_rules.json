@@ -1,0 +1,104 @@
+{
+    "_comment": "Calculation rules for Kindesunterhalt 2026 — deductions, Kindergeld, Selbstbehalt.",
+    "kindergeld": {
+        "_note": "Monthly Kindergeld per child since 2025. 50% is deducted for minors, 100% for adults (18+).",
+        "monatlich_pro_kind": 255.00,
+        "abzug_minderjaehrig_prozent": 50,
+        "abzug_volljahrig_prozent": 100
+    },
+    "selbstbehalt": {
+        "_note": "The paying parent must keep at least this amount for themselves (2026 values).",
+        "erwerbstaetig": 1450.00,
+        "nicht_erwerbstaetig": 1200.00,
+        "_note_wechselmodell": "In Wechselmodell cases, courts often apply a reduced Selbstbehalt — handled case by case."
+    },
+    "arbeitskosten_pauschal": {
+        "_note": "Flat-rate work expense deduction accepted by most courts without receipts.",
+        "prozent": 5,
+        "minimum_eur": 50.00,
+        "maximum_eur": 150.00
+    },
+    "altersvorsorge": {
+        "_note": "Private retirement savings deductible up to this % of gross income. Use gross ≈ net / 0.65 as approximation if gross is unknown.",
+        "max_prozent_von_brutto": 4
+    },
+    "allowed_deductions": [
+        {
+            "key": "arbeitskosten",
+            "label": "Berufsbedingte Aufwendungen (Arbeit)",
+            "beschreibung": "Pendelkosten, Arbeitskleidung, Büromaterial etc. — Pauschal 5% oder belegter Betrag."
+        },
+        {
+            "key": "altersvorsorge",
+            "label": "Private Altersvorsorge",
+            "beschreibung": "Riester, Rürup, private Rentenversicherung — bis 4% des Bruttoeinkommens."
+        },
+        {
+            "key": "krankenversicherung",
+            "label": "Kranken- und Pflegeversicherung",
+            "beschreibung": "Private KV oder notwendige Zusatzversicherung."
+        },
+        {
+            "key": "schulden",
+            "label": "Notwendige Verbindlichkeiten",
+            "beschreibung": "Kredite, die vor Trennung eingegangen wurden oder arbeitsbezogen sind."
+        },
+        {
+            "key": "fahrtkosten",
+            "label": "Erhöhte Fahrtkosten",
+            "beschreibung": "0,30 €/km (einfache Strecke) oder tatsächliche ÖPNV-Kosten, wenn über 5%-Pauschale hinaus."
+        },
+        {
+            "key": "doppelte_haushaltsfuehrung",
+            "label": "Doppelte Haushaltsführung",
+            "beschreibung": "Kosten für berufsbedingte Zweitwohnung."
+        },
+        {
+            "key": "umgangskosten",
+            "label": "Umgangskosten",
+            "beschreibung": "Weite Reisen zum Umgang mit dem Kind können anteilig abgezogen werden."
+        },
+        {
+            "key": "weitere_kinder",
+            "label": "Unterhaltskosten weitere Kinder",
+            "beschreibung": "Betreuungskosten oder Unterhalt für jüngere Kinder des Zahlpflichtigen."
+        },
+        {
+            "key": "krankheitskosten",
+            "label": "Krankheitskosten",
+            "beschreibung": "Notwendige Arztkosten, die nicht durch Versicherung abgedeckt sind."
+        }
+    ],
+    "mehrbedarf_typen": [
+        {
+            "key": "kita",
+            "label": "Kinderbetreuungskosten (Kita/Tagesmutter)"
+        },
+        {
+            "key": "nachhilfe",
+            "label": "Nachhilfe / Förderunterricht"
+        },
+        {
+            "key": "kieferortho",
+            "label": "Kieferorthopädie / Zahnspange"
+        },
+        {
+            "key": "sonstiges",
+            "label": "Sonstiger Mehrbedarf"
+        }
+    ],
+    "sonderbedarf_typen": [
+        {
+            "key": "arzt",
+            "label": "Unerwartete Arztkosten"
+        },
+        {
+            "key": "schulreise",
+            "label": "Schulausflug / Klassenfahrt"
+        },
+        {
+            "key": "sonstiges",
+            "label": "Sonstiger einmaliger Bedarf"
+        }
+    ]
+}

@@ -1,0 +1,110 @@
+{
+    "_comment": "Düsseldorfer Tabelle 2026 — Kindesunterhalt amounts in EUR/month BEFORE Kindergeld deduction.",
+    "_note": "Base amounts (Gruppe 1, 100%) are the Mindestunterhalt per Mindestunterhaltsverordnung 2026. Higher groups apply the listed percentage multiplier to the base amount, rounded to the nearest 0.50 EUR as per official table practice.",
+    "_source": "DT_2026.pdf — verify all values against official document.",
+    "mindestunterhalt_basis": {
+        "0_5": 482.00,
+        "6_11": 554.00,
+        "12_17": 649.00,
+        "18_plus": 693.00
+    },
+    "einkommensgruppen": [
+        {
+            "gruppe": 1,
+            "netto_min": 0,
+            "netto_max": 2100,
+            "prozent": 100
+        },
+        {
+            "gruppe": 2,
+            "netto_min": 2101,
+            "netto_max": 2500,
+            "prozent": 105
+        },
+        {
+            "gruppe": 3,
+            "netto_min": 2501,
+            "netto_max": 2900,
+            "prozent": 110
+        },
+        {
+            "gruppe": 4,
+            "netto_min": 2901,
+            "netto_max": 3300,
+            "prozent": 115
+        },
+        {
+            "gruppe": 5,
+            "netto_min": 3301,
+            "netto_max": 3700,
+            "prozent": 120
+        },
+        {
+            "gruppe": 6,
+            "netto_min": 3701,
+            "netto_max": 4100,
+            "prozent": 126
+        },
+        {
+            "gruppe": 7,
+            "netto_min": 4101,
+            "netto_max": 4500,
+            "prozent": 132
+        },
+        {
+            "gruppe": 8,
+            "netto_min": 4501,
+            "netto_max": 4900,
+            "prozent": 138
+        },
+        {
+            "gruppe": 9,
+            "netto_min": 4901,
+            "netto_max": 5300,
+            "prozent": 144
+        },
+        {
+            "gruppe": 10,
+            "netto_min": 5301,
+            "netto_max": 5700,
+            "prozent": 150
+        },
+        {
+            "gruppe": 11,
+            "netto_min": 5701,
+            "netto_max": 6200,
+            "prozent": 156
+        },
+        {
+            "gruppe": 12,
+            "netto_min": 6201,
+            "netto_max": 6900,
+            "prozent": 162
+        },
+        {
+            "gruppe": 13,
+            "netto_min": 6901,
+            "netto_max": 7700,
+            "prozent": 168
+        },
+        {
+            "gruppe": 14,
+            "netto_min": 7701,
+            "netto_max": 8500,
+            "prozent": 174
+        },
+        {
+            "gruppe": 15,
+            "netto_min": 8501,
+            "netto_max": 9200,
+            "prozent": 180
+        }
+    ],
+    "_note_above_9200": "Above 9200 EUR net income, the Oberlandesgericht determines the amount individually (kein fester Tabellenwert).",
+    "altersgruppen": {
+        "0_5": "0 bis 5 Jahre",
+        "6_11": "6 bis 11 Jahre",
+        "12_17": "12 bis 17 Jahre",
+        "18_plus": "ab 18 Jahre"
+    }
+}

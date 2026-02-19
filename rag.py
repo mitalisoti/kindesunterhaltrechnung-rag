@@ -1,3 +1,8 @@
+"""rag.py — RAG pipeline for Kindesunterhalt.
+
+Handles free-text questions AND explains calculator results.
+The calculator (calculator.py) does all exact math; the LLM only explains.
+"""
 import os
 import json
 from dotenv import load_dotenv
@@ -17,8 +22,8 @@ def setup_rag(mode="huggingface"):
     vector_db = FAISS.load_local("faiss_index", embeddings, allow_dangerous_deserialization=True)
 
     if mode == "ollama":
-        print("Initializing Local Ollama (Model: mistral)...")
-        llm = OllamaLLM(model="mistral")
+        print("Initializing Local Ollama (Model: phi3:mini)...")
+        llm = OllamaLLM(model="phi3:mini")
     elif mode == "transformers":
         print("Initializing Local Transformers (Model: meta-llama/Llama-3.2-1B-Instruct)...")
         # Using a smaller model for higher compatibility, can be changed to 8B
@@ -86,6 +91,29 @@ def query_rag(query, qa_chain):
     print(f"Querying: {query}")
     result = qa_chain.invoke({"query": query})
     return result["result"], result["source_documents"]
+
+
+def explain_result(calc_result: dict, qa_chain) -> str:
+    """
+    Take a result dict from calculator.berechne_gesamt() and ask the LLM
+    to explain it in plain German using the Düsseldorf Table context.
+    """
+    if calc_result.get("fehler"):
+        return calc_result.get("meldung", "Unbekannter Fehler.")
+
+    prompt = (
+        f"Erkläre dem Benutzer auf Deutsch, warum der monatliche Kindesunterhalt "
+        f"{calc_result['zahlbetrag_monatlich']:.2f} EUR beträgt. "
+        f"Das Kind ist {calc_result['kind_alter']} Jahre alt ({calc_result['altersgruppe']}). "
+        f"Das bereinigte Nettoeinkommen beträgt {calc_result['bereinigtes_nettoeinkommen']:.2f} EUR "
+        f"(Einkommensgruppe {calc_result['einkommensgruppe']}, {calc_result['einkommensgruppe_bereich']}). "
+        f"Der Tabellenbetrag laut Düsseldorfer Tabelle beträgt {calc_result['tabellenbetrag']:.2f} EUR, "
+        f"davon werden {calc_result['kindergeld_abzug']:.2f} EUR Kindergeld abgezogen. "
+        + (f"Es liegt ein Mangelfall vor: {calc_result['mangelfall_hinweis']} " if calc_result['mangelfall'] else "")
+        + "Bitte erkläre die wichtigsten Regeln kurz und verständlich."
+    )
+    answer, _ = query_rag(prompt, qa_chain)
+    return answer
 
 if __name__ == "__main__":
     import argparse
