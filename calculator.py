@@ -23,9 +23,9 @@ with open(os.path.join(_BASE, "data", "calculation_rules.json"), encoding="utf-8
     RULES = json.load(f)
 
 
-# ── Helper: round to nearest 0.50 (Düsseldorf Table rounding) ───────────────
+# ── Helper: Return exact amount (previously rounded to nearest 0.50) ────────────
 def _runde(betrag: float) -> float:
-    return math.floor(betrag * 2) / 2
+    return betrag
 
 
 # ── Step 1: Determine child's age group ─────────────────────────────────────
@@ -59,7 +59,7 @@ def berechne_bereinigtes_nettoeinkommen(
     Apply all allowed deductions to the net income and return
     the adjusted net income (bereinigtes Nettoeinkommen) with a full breakdown.
     """
-    breakdown = {"Nettoeinkommen (Brutto-Ausgangspunkt)": round(nettoeinkommen, 2)}
+    breakdown = {"Nettoeinkommen (Brutto-Ausgangspunkt)": nettoeinkommen}
 
     # A) Work-related expenses
     pk = RULES["arbeitskosten_pauschal"]
@@ -67,45 +67,45 @@ def berechne_bereinigtes_nettoeinkommen(
         flat = nettoeinkommen * pk["prozent"] / 100
         flat = max(pk["minimum_eur"], min(flat, pk["maximum_eur"]))
         abzug_arbeit = flat
-        breakdown[f"Berufsbedingte Aufwendungen ({pk['prozent']}% pauschal)"] = -round(abzug_arbeit, 2)
+        breakdown[f"Berufsbedingte Aufwendungen ({pk['prozent']}% pauschal)"] = -abzug_arbeit
     else:
         abzug_arbeit = max(0.0, arbeitskosten_betrag)
-        breakdown["Berufsbedingte Aufwendungen (belegter Betrag)"] = -round(abzug_arbeit, 2)
+        breakdown["Berufsbedingte Aufwendungen (belegter Betrag)"] = -abzug_arbeit
 
     # B) Private retirement savings
     if altersvorsorge > 0:
-        breakdown["Private Altersvorsorge"] = -round(altersvorsorge, 2)
+        breakdown["Private Altersvorsorge"] = -altersvorsorge
 
     # C) Health/care insurance
     if krankenversicherung > 0:
-        breakdown["Kranken- / Pflegeversicherung"] = -round(krankenversicherung, 2)
+        breakdown["Kranken- / Pflegeversicherung"] = -krankenversicherung
 
     # D) Necessary debts
     if schulden > 0:
-        breakdown["Notwendige Verbindlichkeiten"] = -round(schulden, 2)
+        breakdown["Notwendige Verbindlichkeiten"] = -schulden
 
     # E) Additional commuting costs (beyond the 5% flat already counted)
     if fahrtkosten > 0 and arbeitskosten_pauschal:
         # Only the excess above what the 5% flat covers is added
-        breakdown["Erhöhte Fahrtkosten (Mehrkosten)"] = -round(fahrtkosten, 2)
+        breakdown["Erhöhte Fahrtkosten (Mehrkosten)"] = -fahrtkosten
     elif fahrtkosten > 0 and not arbeitskosten_pauschal:
-        breakdown["Fahrtkosten"] = -round(fahrtkosten, 2)
+        breakdown["Fahrtkosten"] = -fahrtkosten
 
     # F) Double household
     if doppelte_haushaltsfuehrung > 0:
-        breakdown["Doppelte Haushaltsführung"] = -round(doppelte_haushaltsfuehrung, 2)
+        breakdown["Doppelte Haushaltsführung"] = -doppelte_haushaltsfuehrung
 
     # G) Visitation costs
     if umgangskosten > 0:
-        breakdown["Umgangskosten"] = -round(umgangskosten, 2)
+        breakdown["Umgangskosten"] = -umgangskosten
 
     # H) Costs for other children
     if weitere_kinder_kosten > 0:
-        breakdown["Kosten weitere Kinder"] = -round(weitere_kinder_kosten, 2)
+        breakdown["Kosten weitere Kinder"] = -weitere_kinder_kosten
 
     # I) Illness costs
     if krankheitskosten > 0:
-        breakdown["Krankheitskosten"] = -round(krankheitskosten, 2)
+        breakdown["Krankheitskosten"] = -krankheitskosten
 
     total_abzuege = (
         abzug_arbeit
@@ -120,9 +120,9 @@ def berechne_bereinigtes_nettoeinkommen(
     )
 
     bereinigt = nettoeinkommen - total_abzuege
-    breakdown["= Bereinigtes Nettoeinkommen"] = round(bereinigt, 2)
+    breakdown["= Bereinigtes Nettoeinkommen"] = bereinigt
 
-    return {"bereinigtes_nettoeinkommen": round(bereinigt, 2), "breakdown": breakdown}
+    return {"bereinigtes_nettoeinkommen": bereinigt, "breakdown": breakdown}
 
 
 # ── Step 3: Find Düsseldorf Table income group ───────────────────────────────
@@ -141,7 +141,7 @@ def finde_einkommensgruppe(bereinigtes_netto: float) -> dict | None:
 def berechne_tabellenbetrag(gruppe: dict, altersgruppe_key: str) -> float:
     """
     Compute the raw table amount for the given income group and age group.
-    Formula: Mindestunterhalt_basis × (prozent / 100), rounded to nearest 0.50.
+    Formula: Mindestunterhalt_basis × (prozent / 100).
     """
     basis = TABELLE["mindestunterhalt_basis"][altersgruppe_key]
     prozent = gruppe["prozent"]
@@ -183,16 +183,16 @@ def pruefe_selbstbehalt(bereinigtes_netto: float, zahlbetrag: float, erwerbstaet
         return {
             "mangelfall": True,
             "selbstbehalt": selbstbehalt,
-            "verfuegbar_fuer_unterhalt": round(verfuegbar, 2),
-            "zahlbetrag_angepasst": round(verfuegbar, 2),
+            "verfuegbar_fuer_unterhalt": verfuegbar,
+            "zahlbetrag_angepasst": verfuegbar,
             "hinweis": f"Mangelfall: Nur {verfuegbar:.2f} EUR verfügbar (weniger als der Tabellenbetrag). Gerichtliche Klärung empfohlen."
         }
     else:
         return {
             "mangelfall": False,
             "selbstbehalt": selbstbehalt,
-            "verfuegbar_fuer_unterhalt": round(verfuegbar, 2),
-            "zahlbetrag_angepasst": round(zahlbetrag, 2),
+            "verfuegbar_fuer_unterhalt": verfuegbar,
+            "zahlbetrag_angepasst": zahlbetrag,
             "hinweis": None
         }
 
@@ -265,7 +265,7 @@ def berechne_gesamt(eingabe: dict) -> dict:
 
     # ── Kindergeld deduction ──────────────────────────────────────────
     kg_abzug = berechne_kindergeld_abzug(ag_key)
-    zahlbetrag_vor_selbstbehalt = round(tabellenbetrag - kg_abzug, 2)
+    zahlbetrag_vor_selbstbehalt = tabellenbetrag - kg_abzug
 
     # ── Selbstbehalt / Mangelfall ─────────────────────────────────────
     sb_check = pruefe_selbstbehalt(bereinigt, zahlbetrag_vor_selbstbehalt, erwerbstaetig)
@@ -274,7 +274,7 @@ def berechne_gesamt(eingabe: dict) -> dict:
     # ── Mehrbedarf & Sonderbedarf ─────────────────────────────────────
     mehrbedarf = float(eingabe.get("mehrbedarf", 0))
     sonderbedarf = float(eingabe.get("sonderbedarf", 0))
-    gesamtbetrag = round(zahlbetrag_final + mehrbedarf + sonderbedarf, 2)
+    gesamtbetrag = zahlbetrag_final + mehrbedarf + sonderbedarf
 
     return {
         "fehler": False,

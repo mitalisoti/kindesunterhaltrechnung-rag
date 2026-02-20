@@ -13,3 +13,7 @@ accelerate
 bitsandbytes
 fastapi
 uvicorn
+pdfplumber
+easyocr
+opencv-python
+pymupdf

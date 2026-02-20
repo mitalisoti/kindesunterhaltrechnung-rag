@@ -14,6 +14,8 @@ Usage:
 import argparse
 import sys
 from calculator import berechne_gesamt, formatiere_ergebnis
+from document_processor import process_document, parse_with_llm
+import os
 
 
 def frage_float(text: str, default: float = 0.0, min_val: float = 0.0) -> float:
@@ -62,7 +64,7 @@ def frage_ja_nein(text: str, default: bool = True) -> bool:
         print("    ⚠️  Bitte J oder N eingeben.")
 
 
-def sammle_eingaben() -> dict:
+def sammle_eingaben(llm_mode: str = "huggingface") -> dict:
     """Interactively collect all inputs from the user."""
     print()
     print("╔══════════════════════════════════════════════════════╗")
@@ -72,16 +74,35 @@ def sammle_eingaben() -> dict:
     print("Bitte alle Angaben zum zahlungspflichtigen Elternteil machen.")
     print("Drücken Sie ENTER um den Standardwert zu übernehmen.\n")
 
+    extracted_data = {}
+    if frage_ja_nein("Möchten Sie Dokumente (z.B. Gehaltsnachweis) für die automatische Erkennung nutzen?", default=False):
+        file_path = input("  Bitte Pfad zum Dokument eingeben (PDF oder Bild): ").strip()
+        if os.path.exists(file_path):
+            print(f"  ⏳ Verarbeite {os.path.basename(file_path)}...")
+            text = process_document(file_path)
+            # Use the provided LLM mode for extraction
+            data = parse_with_llm(text, llm_mode=llm_mode)
+            if "error" not in data:
+                print("  ✅ Daten erfolgreich extrahiert.")
+                extracted_data = data
+            else:
+                print(f"  ⚠️  Extraktion fehlgeschlagen: {data.get('error')}")
+        else:
+            print(f"  ⚠️  Datei nicht gefunden: {file_path}")
+
     eingabe = {}
 
     # ── 1. Income ──────────────────────────────────────────────────────────
     print("━" * 54)
     print("1. EINKOMMEN")
     print("━" * 54)
+    # Use extracted value if available and not None
+    def_netto = extracted_data.get("nettoeinkommen") if extracted_data.get("nettoeinkommen") is not None else 0.0
     eingabe["nettoeinkommen"] = frage_float(
-        "Nettogehalt pro Monat (€)", min_val=0
+        "Nettogehalt pro Monat (€)", default=def_netto, min_val=0
     )
-    eingabe["erwerbstaetig"] = frage_ja_nein("Sind Sie derzeit erwerbstätig?", default=True)
+    def_erwerb = extracted_data.get("erwerbstaetig") if extracted_data.get("erwerbstaetig") is not None else True
+    eingabe["erwerbstaetig"] = frage_ja_nein("Sind Sie derzeit erwerbstätig?", default=def_erwerb)
 
     # ── 2. Work expenses ──────────────────────────────────────────────────
     print()
@@ -133,8 +154,9 @@ def sammle_eingaben() -> dict:
     print("━" * 54)
     print("4. KIND")
     print("━" * 54)
+    def_alter = extracted_data.get("kind_alter") if extracted_data.get("kind_alter") is not None else 0
     eingabe["kind_alter"] = frage_int(
-        "Alter des Kindes (Jahre)", min_val=0, max_val=30
+        "Alter des Kindes (Jahre)", default=def_alter, min_val=0, max_val=30
     )
 
     # ── 5. Extra costs ─────────────────────────────────────────────────────
@@ -142,11 +164,13 @@ def sammle_eingaben() -> dict:
     print("━" * 54)
     print("5. BESONDERE KOSTEN")
     print("━" * 54)
+    def_mehr = extracted_data.get("mehrbedarf") if extracted_data.get("mehrbedarf") is not None else 0.0
     eingabe["mehrbedarf"] = frage_float(
-        "Mehrbedarf (laufend, z.B. Kita-Gebühr, Nachhilfe) pro Monat (€)"
+        "Mehrbedarf (laufend, z.B. Kita-Gebühr, Nachhilfe) pro Monat (€)", default=def_mehr
     )
+    def_sonder = extracted_data.get("sonderbedarf") if extracted_data.get("sonderbedarf") is not None else 0.0
     eingabe["sonderbedarf"] = frage_float(
-        "Sonderbedarf (einmalig, z.B. Arztkosten) einmaliger Betrag (€)"
+        "Sonderbedarf (einmalig, z.B. Arztkosten) einmaliger Betrag (€)", default=def_sonder
     )
 
     return eingabe
@@ -178,8 +202,15 @@ def main():
     args = parser.parse_args()
 
     # ── Collect inputs ────────────────────────────────────────────────────
+    mode = "ollama" if args.ollama else "huggingface"
+    
+    # Pre-load LLM if a mode is selected
+    if args.ollama or args.huggingface:
+        from rag import get_llm
+        get_llm(mode=mode)
+    
     try:
-        eingabe = sammle_eingaben()
+        eingabe = sammle_eingaben(llm_mode=mode)
     except KeyboardInterrupt:
         print("\n\nAbgebrochen.")
         sys.exit(0)

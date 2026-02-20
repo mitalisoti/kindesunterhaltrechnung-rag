@@ -124,10 +124,10 @@ class TestTabellenbetrag:
         assert betrag == pytest.approx(482.0)
 
     def test_gruppe2_altersgruppe_0_5(self):
-        """Gruppe 2 = 105% of 482€ = 506.10 → rounded to 506.0."""
+        """Gruppe 2 = 105% of 482€ = 506.10."""
         gruppe = {"gruppe": 2, "prozent": 105}
         betrag = berechne_tabellenbetrag(gruppe, "0_5")
-        assert betrag == pytest.approx(506.0)  # floor to nearest 0.50
+        assert betrag == pytest.approx(506.1)
 
     def test_gruppe1_altersgruppe_12_17(self):
         """Gruppe 1 = 100% of Mindestunterhalt 649€."""
@@ -161,6 +161,7 @@ class TestSelbstbehalt:
         """Income 1600 - zahlbetrag 300 = 1300, below Selbstbehalt 1450."""
         result = pruefe_selbstbehalt(1600, 300, erwerbstaetig=True)
         assert result["mangelfall"] is True
+        # 1600 - 1450 = 150.0
         assert result["zahlbetrag_angepasst"] == pytest.approx(150.0)
 
     def test_mangelfall_kein_betrag(self):

@@ -1,0 +1,16 @@
+NETTO-VERDIENSTBESCHEINIGUNG
+Monat: Januar 2026
+Personalnummer: 12345
+Name: Max Mustermann
+
+Brutto-Bezüge: 4.500,00 EUR
+Steuern: -800,00 EUR
+Sozialversicherung: -900,00 EUR
+
+NETTO-VERDIENST: 2.800,00 EUR
+Auszahlungsbetrag: 2.800,00 EUR
+
+Kind: Moritz Mustermann
+Geburtsdatum: 12.05.2020 (Alter: 5 Jahre)
+Betreuungskosten (Kita): 150,00 EUR monatlich
+Custody: Residenzmodell

@@ -16,14 +16,16 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
 # Load environment variables
 load_dotenv()
 
-def setup_rag(mode="huggingface"):
-    print("Loading FAISS index...")
-    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
-    vector_db = FAISS.load_local("faiss_index", embeddings, allow_dangerous_deserialization=True)
+_LLM_CACHE = {}
 
+def get_llm(mode="huggingface"):
+    """Initialize and return the LLM based on mode (cached)."""
+    if mode in _LLM_CACHE:
+        return _LLM_CACHE[mode]
+    
     if mode == "ollama":
         print("Initializing Local Ollama (Model: phi3:mini)...")
-        llm = OllamaLLM(model="phi3:mini")
+        return OllamaLLM(model="phi3:mini")
     elif mode == "transformers":
         print("Initializing Local Transformers (Model: meta-llama/Llama-3.2-1B-Instruct)...")
         # Using a smaller model for higher compatibility, can be changed to 8B
@@ -43,7 +45,7 @@ def setup_rag(mode="huggingface"):
             temperature=0.1,
             top_p=0.9
         )
-        llm = HuggingFacePipeline(pipeline=pipe)
+        return HuggingFacePipeline(pipeline=pipe)
     else:
         print("Initializing Hugging Face Inference API...")
         # Using Llama 3 as the default model
@@ -59,6 +61,16 @@ def setup_rag(mode="huggingface"):
             repetition_penalty=1.03,
             huggingfacehub_api_token=os.getenv("HUGGINGFACEHUB_API_TOKEN")
         )
+    
+    _LLM_CACHE[mode] = llm
+    return llm
+
+def setup_rag(mode="huggingface"):
+    print("Loading FAISS index...")
+    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+    vector_db = FAISS.load_local("faiss_index", embeddings, allow_dangerous_deserialization=True)
+
+    llm = get_llm(mode=mode)
 
     prompt_template = """
     You are an expert in German family law and the "Düsseldorfer Tabelle".
